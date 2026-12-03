@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchoWorld by Zoya</title>
+<style>
+body{font-family:Arial;background:#ffeef5;margin:0;padding:15px}
+h1{color:#ff2e88;text-align:center}
+button{background:#ff2e88;color:white;border:0;padding:12px 18px;border-radius:20px;font-weight:bold}
+input,textarea{width:95%;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #ddd}
+.post{background:white;padding:15px;border-radius:15px;margin:12px 0;box-shadow:0 2px 8px #0001}
+</style>
+</head>
+<body>
+<h1>💜 EchoWorld 💜</h1>
+<p style="text-align:center">by Zoya</p>
+<div id="login"><button onclick="login()">Login with Google</button></div>
+<div id="app" style="display:none">
+<p id="user"></p>
+<textarea id="text" placeholder="Apna Echo likho..."></textarea>
+<button onclick="post()">Post Echo ✨</button>
+<div id="feed"></div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyD0AbwFYZBBdjzyhh3FKXsLTdfzw6QqDpg",authDomain:"echoworld-by-zoya.firebaseapp.com",projectId:"echoworld-by-zoya",storageBucket:"echoworld-by-zoya.firebasestorage.app",messagingSenderId:"376718443210",appId:"1:376718443210:web:0263e6159487ddb15d2a33",measurementId:"G-B40KPTQ9XX"};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app); const db=getFirestore(app);
+window.login=()=>signInWithPopup(auth,new GoogleAuthProvider());
+onAuthStateChanged(auth,u=>{if(u){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('user').innerText='Hi '+u.displayName+' 💜'}});
+window.post=async()=>{let t=document.getElementById('text').value;if(!t)return;await addDoc(collection(db,'posts'),{text:t,name:auth.currentUser.displayName,time:serverTimestamp()});document.getElementById('text').value='';};
+const q=query(collection(db,'posts'),orderBy('time','desc'));
+onSnapshot(q,s=>{let h='';s.forEach(d=>{h+=`<div class="post"><b>${d.data().name}</b><p>${d.data().text}</p></div>`});document.getElementById('feed').innerHTML=h});
+</script>
+</body>
+</html>
